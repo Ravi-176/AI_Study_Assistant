@@ -8,6 +8,7 @@ class APIService{
       baseUrl: 'http://192.168.29.133:8000',
       connectTimeout: const Duration(seconds: 10),
       receiveTimeout: const Duration(seconds:10),
+
     ),
   );
   Future<Response<dynamic>> getProtectedData() async{
@@ -16,7 +17,7 @@ class APIService{
       throw Exception("Please login first!");
     }
     final idToken = await user.getIdToken();
-   
+
     return  await _dio.get(
       '/auth/me',
       options: Options(
@@ -28,12 +29,12 @@ class APIService{
   }
   Future<Response<dynamic>> getDocuments() async{
     final user = FirebaseAuth.instance.currentUser;
-    
+
     if(user==null){
       throw Exception("Please login first");
     }
     final idToken = await user.getIdToken();
-    
+
     return await _dio.get(
       "/documents",
       options: Options(
@@ -50,7 +51,7 @@ class APIService{
       throw Exception("Please login first");
     }
     final idToken = await user.getIdToken();
-  
+
     final formData = FormData.fromMap({
       'file':await MultipartFile.fromFile(
         file.path,
@@ -64,6 +65,21 @@ class APIService{
         headers:{
           'Authorization':'Bearer $idToken',
         },
+      ),
+    );
+  }
+  Future<Response<dynamic>> deleteDocument(int docId)async{
+    final user = FirebaseAuth.instance.currentUser;
+    if(user == null){
+      throw Exception("Please login first");
+    }
+    final idToken = await user.getIdToken();
+    return await _dio.delete(
+      "/documents/$docId",
+      options:Options(
+        headers:{
+          'Authorization':'Bearer $idToken',
+        }
       ),
     );
   }
